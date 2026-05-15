@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>共创商城重构方案（订正版）</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f5f7;
+            --surface-color: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --accent-blue: #2563eb;
+            --accent-green: #059669;
+            --accent-rose: #e11d48;
+            --border-color: #e5e7eb;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-subtle: 0 4px 20px rgba(0, 0, 0, 0.04);
+            --shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 24px;
+        }
+
+        header {
+            margin-bottom: 50px;
+            text-align: center;
+            animation: fadeDown 0.8s ease-out forwards;
+        }
+
+        .tagline {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-blue);
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        h1 {
+            font-size: 2.75rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Update Alert Box */
+        .alert-box {
+            background-color: #fff1f2;
+            border-left: 4px solid var(--accent-rose);
+            padding: 24px;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            animation: fadeIn 1s ease-out 0.2s forwards;
+            opacity: 0;
+        }
+
+        .alert-icon {
+            color: var(--accent-rose);
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .alert-content h3 {
+            color: #9f1239;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .alert-content p {
+            color: #be123c;
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        /* Grid Layout for Modules */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--surface-color);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-subtle);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: #d1d5db;
+        }
+
+        /* Staggered animation */
+        .card:nth-child(1) {
+            animation: slideUp 0.6s ease-out 0.3s forwards;
+        }
+
+        .card:nth-child(2) {
+            animation: slideUp 0.6s ease-out 0.4s forwards;
+        }
+
+        .card:nth-child(3) {
+            animation: slideUp 0.6s ease-out 0.5s forwards;
+        }
+
+        .card:nth-child(4) {
+            animation: slideUp 0.6s ease-out 0.6s forwards;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 24px;
+        }
+
+        .icon-blue {
+            background: #eff6ff;
+            color: var(--accent-blue);
+        }
+
+        .icon-green {
+            background: #ecfdf5;
+            color: var(--accent-green);
+        }
+
+        .icon-purple {
+            background: #faf5ff;
+            color: #9333ea;
+        }
+
+        .icon-orange {
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .card ul {
+            list-style: none;
+        }
+
+        .card li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .card li::before {
+            content: "•";
+            color: var(--text-primary);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        /* Challenges Section */
+        .challenges {
+            background: #ffffff;
+            color: var(--text-primary);
+            padding: 48px;
+            border-radius: var(--radius-lg);
+            margin-top: 60px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-subtle);
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 0.7s forwards;
+        }
+
+        .challenges h2 {
+            font-size: 1.75rem;
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+
+        .challenge-item {
+            margin-bottom: 24px;
+        }
+
+        .challenge-item h4 {
+            color: var(--accent-blue);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .challenge-item p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Animations */
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <span class="tagline">业务重构评估报告</span>
+            <h1>共创平台与全新商城融合方案</h1>
+            <div class="callout"
+                style="margin-top: 24px; padding: 20px 24px; background: #eff6ff; border-left: 4px solid var(--accent-blue); border-radius: 4px; animation: slideUp 0.8s ease-out 0.2s forwards; opacity: 0; text-align: left;">
+                <p style="margin: 0; color: #1e40af; font-weight: 500; font-size: 1.05rem;">
+                    <span style="font-weight: 800; margin-right: 8px;">🎯 核心思路：</span>
+                    专业系统各司其职：共创负责0-1孵化，商城负责C端交易，ERP专注供应链物流，E3SP保障门店服务。
+                </p>
+            </div>
+        </header>
+
+        <!-- 顶部系统对接图 -->
+        <div class="main-diagram" style="margin-bottom: 40px; opacity: 0; animation: fadeIn 1s ease-out 0.4s forwards;">
+            <div
+                style="background: white; padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: var(--shadow-subtle); text-align: center;">
+                <img src="系统对接流程图.png" alt="系统对接流程图" style="max-width: 100%; border-radius: var(--radius-md);">
+                <p style="margin-top: 12px; font-size: 0.9rem; color: var(--text-secondary);">核心系统对接架构概览</p>
+            </div>
+        </div>
+
+
+
+        <div class="grid">
+            <!-- Card 1 -->
+            <div class="card">
+                <div class="card-icon icon-blue">💡</div>
+                <h2>DNDC 共创平台</h2>
+                <ul>
+                    <li><strong>保留模块：</strong>保留创意提报、评审、创意豆互动及条款认证。纯粹聚焦“前链孵化”。</li>
+                    <li><strong>改造点（做减法）：</strong>全面下线现有的购物车、支付收银台、物流查询、售后与在线分账功能。</li>
+                    <li><strong>对接改造：</strong>新增“商品出仓接口”，众筹成功的创意转为商品后，将基础信息推送给 ERP。</li>
+                </ul>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card">
+                <div class="card-icon icon-purple">🛍️</div>
+                <h2>全新商城</h2>
+                <ul>
+                    <li><strong>承接流量：</strong>开设“共创专区”，承接来自共创平台的商品展示与购买转化。</li>
+                    <li><strong>营销复刻：</strong>活动管理模块需增加对“进度条众筹”、“定金预售”、“阶梯团购”等非标玩法的支持。</li>
+                    <li><strong>订单路由：</strong>作为交易核心，完成收款后，将“直邮订单”下发给ERP，将“到店工单”下发给E3SP。</li>
+                </ul>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card">
+                <div class="card-icon icon-green">📦</div>
+                <h2>DNDC ERP</h2>
+                <ul>
+                    <li><strong>商品枢纽：</strong>接收共创推流的商品，作为源头将“标准商品库”推给全新商城。</li>
+                    <li><strong>履约与逆向：</strong>接收商城的直邮订单，安排供应商发货。接收售后指令，驱动供应商退换货并回传。</li>
+                    <li><strong>账单生成：</strong>基于新商城的支付交易流水及完结状态，生成供应商的结算账单，支持<strong>线下手工结算</strong>。</li>
+                </ul>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="card">
+                <div class="card-icon icon-orange">🏪</div>
+                <h2>E3SP (线下店端)</h2>
+                <ul>
+                    <li><strong>三方兼容：</strong>底层组织架构需兼容“社会化第三方合作门店”的入驻。</li>
+                    <li><strong>轻量化核销：</strong>接收商城下发的服务工单，提供扫码核销、拍照上传等极简履约工具。</li>
+                    <li><strong>服务费底账：</strong>记录各门店的服务安装明细，为后续门店服务费结算提供底层数据支撑。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="challenges">
+            <h2>⚠️ 核心落地挑战与运营课题</h2>
+
+            <div class="challenge-item">
+                <h4>01 / 用户链路断层</h4>
+                <p>前端提报在共创，购买在商城。底层需确保用户体系强打通，重点解决“创意豆（积分）”在全新商城的抵扣映射机制，防止跳转流失。</p>
+            </div>
+
+            <div class="challenge-item">
+                <h4>02 / 客诉溯源协同</h4>
+                <p>订单交易在商城，发货在ERP，安装在E3SP。客服人员处理逆向客诉时，极易陷入多系统来回切换的困境，亟需建设统一的“全链路工单视图”。</p>
+            </div>
+
+            <div class="challenge-item">
+                <h4>03 / 多主体线下结算合规</h4>
+                <p>商城统一收款后，ERP生成对账单，通过线下手工给供应商、第三方门店甚至共创个人打款，链路长且依赖人工。需严格明确各方开票主体与退款冲销流程，防范合规风险。</p>
+            </div>
+        </div>
+
+        <div class="diagrams" style="margin-top: 60px; opacity: 0; animation: slideUp 0.8s ease-out 0.8s forwards;">
+            <h2 style="font-size: 1.75rem; margin-bottom: 24px;">📈 系统交互与时序图</h2>
+            <div
+                style="background: white; padding: 32px; border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: var(--shadow-subtle);">
+                <img src="mermaid-diagram-2026-05-15-170653.png" alt="系统对接流程图"
+                    style="width: 100%; border-radius: var(--radius-md); border: 1px solid #eee;">
+
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>
